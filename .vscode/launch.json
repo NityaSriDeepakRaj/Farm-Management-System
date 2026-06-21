@@ -1,0 +1,50 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python: Flask Backend (via app.py)",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/backend/app.py",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/backend",
+            "env": {
+                "FLASK_ENV": "development"
+            }
+        },
+        {
+            "name": "Python: Flask Module Run",
+            "type": "python",
+            "request": "launch",
+            "module": "flask",
+            "env": {
+                "FLASK_APP": "backend/app.py",
+                "FLASK_DEBUG": "1"
+            },
+            "args": [
+                "run",
+                "--no-debugger",
+                "--no-reload",
+                "--port",
+                "5000"
+            ],
+            "jinja": true,
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Launch Frontend (login.html in Chrome)",
+            "type": "chrome",
+            "request": "launch",
+            "file": "${workspaceFolder}/login.html"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Run Full App (Flask Backend + Frontend)",
+            "configurations": [
+                "Python: Flask Backend (via app.py)",
+                "Launch Frontend (login.html in Chrome)"
+            ]
+        }
+    ]
+}

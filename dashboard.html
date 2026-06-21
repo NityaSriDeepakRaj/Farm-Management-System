@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Farm Management System</title>
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom Style Sheet -->
+    <link href="assets/css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Sticky Green Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-farm sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="dashboard.html">
+                <i class="fas fa-seedling me-2 fs-3"></i>
+                <span>Farm Management System</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <span class="nav-link active me-3"><i class="fas fa-user-circle me-1"></i> Admin Panel</span>
+                    </li>
+                    <li class="nav-item">
+                        <button onclick="logout()" class="btn btn-sm btn-outline-light rounded-pill px-3 py-1.5"><i class="fas fa-sign-out-alt me-1"></i> Logout</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container py-4 animate-fade-in">
+        <!-- Dashboard Header Banner -->
+        <div class="page-header-banner mb-4">
+            <h1 class="fw-bold mb-1">Welcome back, Administrator!</h1>
+            <p class="mb-0 text-white-50 fs-5">Here is an overview of your farming operations, stock, and personnel metrics.</p>
+        </div>
+
+        <!-- Dynamic Statistics Cards Grid -->
+        <div class="row g-4 mb-5">
+            <!-- Total Farmers -->
+            <div class="col-sm-6 col-lg-3">
+                <div class="card dashboard-card h-100 p-3 border-start border-4 border-success">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-uppercase text-muted small fw-bold mb-1">Total Farmers</p>
+                            <h2 class="fw-bold mb-0 text-success" id="stat-farmers">0</h2>
+                        </div>
+                        <div class="text-success opacity-75 bg-success bg-opacity-10 rounded p-3">
+                            <i class="fas fa-users fs-3"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Total Crops -->
+            <div class="col-sm-6 col-lg-3">
+                <div class="card dashboard-card h-100 p-3 border-start border-4 border-success">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-uppercase text-muted small fw-bold mb-1">Total Crops</p>
+                            <h2 class="fw-bold mb-0 text-success" id="stat-crops">0</h2>
+                        </div>
+                        <div class="text-success opacity-75 bg-success bg-opacity-10 rounded p-3">
+                            <i class="fas fa-seedling fs-3"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Workers -->
+            <div class="col-sm-6 col-lg-3">
+                <div class="card dashboard-card h-100 p-3 border-start border-4 border-success">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-uppercase text-muted small fw-bold mb-1">Total Workers</p>
+                            <h2 class="fw-bold mb-0 text-success" id="stat-workers">0</h2>
+                        </div>
+                        <div class="text-success opacity-75 bg-success bg-opacity-10 rounded p-3">
+                            <i class="fas fa-user-friends fs-3"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Sales -->
+            <div class="col-sm-6 col-lg-3">
+                <div class="card dashboard-card h-100 p-3 border-start border-4 border-success">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-uppercase text-muted small fw-bold mb-1">Total Sales</p>
+                            <h2 class="fw-bold mb-0 text-success" id="stat-sales">₹0</h2>
+                        </div>
+                        <div class="text-success opacity-75 bg-success bg-opacity-10 rounded p-3">
+                            <i class="fas fa-indian-rupee-sign fs-3"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modules Grid -->
+        <h3 class="fw-bold text-success mb-4"><i class="fas fa-th-large me-2"></i> Management Modules</h3>
+        
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            <!-- 1. Farmer Management -->
+            <div class="col">
+                <a href="farmer.html" class="card module-card h-100 p-4">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-users-cog"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Farmer Management</h5>
+                    <p class="text-muted small mb-0">Manage land registers, addresses, and directory details of farmers.</p>
+                </a>
+            </div>
+
+            <!-- 2. Crop Management -->
+            <div class="col">
+                <a href="crop.html" class="card module-card h-100 p-4">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Crop Management</h5>
+                    <p class="text-muted small mb-0">Record seasonal crops, planting times, and yield statistics.</p>
+                </a>
+            </div>
+
+            <!-- 3. Fertilizer Management -->
+            <div class="col">
+                <a href="fertilizer.html" class="card module-card h-100 p-4">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Fertilizer Inventory</h5>
+                    <p class="text-muted small mb-0">Track stocks, costings, and storage quantities of fertilizers.</p>
+                </a>
+            </div>
+
+            <!-- 4. Irrigation Management -->
+            <div class="col">
+                <a href="irrigation.html" class="card module-card h-100 p-4">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Irrigation Schedule</h5>
+                    <p class="text-muted small mb-0">Monitor water volume levels, dates, and crop irrigation logs.</p>
+                </a>
+            </div>
+
+            <!-- 5. Worker Management -->
+            <div class="col">
+                <a href="worker.html" class="card module-card h-100 p-4">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-people-carry-box"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Worker Management</h5>
+                    <p class="text-muted small mb-0">Administer daily wage ledgers, phone registers, and field task queues.</p>
+                </a>
+            </div>
+
+            <!-- 6. Equipment Management -->
+            <div class="col">
+                <a href="equipment.html" class="card module-card h-100 p-4">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-tractor"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Equipment Status</h5>
+                    <p class="text-muted small mb-0">Audit system machinery, tractor statuses, and purchase schedules.</p>
+                </a>
+            </div>
+
+            <!-- 7. Sales Management -->
+            <div class="col">
+                <a href="sales.html" class="card module-card h-100 p-4">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-hand-holding-dollar"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Sales Ledger</h5>
+                    <p class="text-muted small mb-0">Record trade logs, customer amounts, crop sales, and cash receipt balances.</p>
+                </a>
+            </div>
+
+            <!-- 8. Reports -->
+            <div class="col">
+                <a href="reports.html" class="card module-card h-100 p-4">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Reports & Analytics</h5>
+                    <p class="text-muted small mb-0">Aggregate comprehensive data registers to generate printable reports.</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS & Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Load statistics on load
+        async function loadStats() {
+            try {
+                const response = await fetch(apiUrl('dashboard'));
+                if (!response.ok) throw new Error('Failed to fetch dashboard stats');
+                const stats = await response.json();
+                
+                document.getElementById('stat-farmers').textContent = stats.totalFarmers;
+                document.getElementById('stat-crops').textContent = stats.totalCrops;
+                document.getElementById('stat-workers').textContent = stats.totalWorkers;
+                
+                // Format currency in Indian Style (₹ XX,XXX)
+                document.getElementById('stat-sales').textContent = new Intl.NumberFormat('en-IN', {
+                    style: 'currency',
+                    currency: 'INR',
+                    maximumFractionDigits: 0
+                }).format(stats.totalSales);
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to fetch statistics from backend server.", "error");
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadStats);
+    </script>
+</body>
+</html>

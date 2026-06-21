@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Ledger - Farm Management System</title>
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom Style Sheet -->
+    <link href="assets/css/styles.css" rel="stylesheet">
+    <style>
+        /* Print styling rules */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                font-size: 11pt !important;
+            }
+            /* Hide elements not needed in print */
+            .navbar, .btn, .page-header-banner, .nav-tabs, .search-container, .no-print, #toast-container {
+                display: none !important;
+            }
+            .container {
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .card {
+                border: none !important;
+                box-shadow: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            /* Force all tab panes to display in sequence during print */
+            .tab-content > .tab-pane {
+                display: block !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+            }
+            /* Header formatting */
+            .print-header {
+                display: block !important;
+                margin-bottom: 25px;
+                text-align: center;
+            }
+            /* Table formatting */
+            .table-responsive-custom {
+                overflow: visible !important;
+                box-shadow: none !important;
+                border: none !important;
+                margin-bottom: 20px;
+            }
+            .table-custom {
+                width: 100% !important;
+                border-collapse: collapse !important;
+            }
+            .table-custom th {
+                background-color: #1b5e20 !important;
+                color: white !important;
+                border: 1px solid #1b5e20 !important;
+                padding: 6px 8px !important;
+                font-size: 9.5pt !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .table-custom td {
+                border: 1px solid #dee2e6 !important;
+                padding: 6px 8px !important;
+                font-size: 9pt !important;
+            }
+            /* Titles formatting */
+            .report-section-title {
+                display: block !important;
+                border-bottom: 2px solid #1b5e20;
+                padding-bottom: 3px;
+                margin-top: 15px;
+                margin-bottom: 10px;
+                color: #1b5e20 !important;
+                page-break-after: avoid;
+            }
+            /* Remove empty pages at the start: Page break before tabs EXCEPT the first one */
+            .tab-pane {
+                display: block !important;
+                opacity: 1 !important;
+            }
+            .tab-pane:not(:first-child) {
+                page-break-before: always;
+            }
+        }
+        .print-header {
+            display: none;
+        }
+        .report-section-title {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-farm sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="dashboard.html">
+                <i class="fas fa-seedling me-2 fs-3"></i>
+                <span>Farm Management System</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item me-2">
+                        <a class="nav-link" href="dashboard.html"><i class="fas fa-home me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <button onclick="logout()" class="btn btn-sm btn-outline-light rounded-pill px-3"><i class="fas fa-sign-out-alt me-1"></i> Logout</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container py-4 animate-fade-in">
+        <!-- Print Header (Visible only when printing) -->
+        <div class="print-header text-center mb-4">
+            <h1 class="fw-bold text-success"><i class="fas fa-seedling me-2"></i> Farm Management System</h1>
+            <h4 class="text-muted">Consolidated Farm Audit Report</h4>
+            <p class="small text-secondary">Generated on: <span id="print-date"></span> | Administrator Copy</p>
+            <hr class="border-success opacity-25">
+        </div>
+
+        <!-- Page Header Banner -->
+        <div class="page-header-banner d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="fw-bold mb-1"><i class="fas fa-chart-pie me-2"></i> Reports & Analytics</h1>
+                <p class="mb-0 text-white-50 fs-5">Aggregate, search, and export consolidated module ledgers.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button onclick="window.print()" class="btn btn-light rounded-pill px-4 py-2 text-success fw-bold shadow-sm">
+                    <i class="fas fa-print me-2"></i> Generate Report
+                </button>
+                <a href="dashboard.html" class="btn btn-outline-light rounded-pill px-4 py-2 fw-bold">
+                    <i class="fas fa-arrow-left me-2"></i> Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Aggregated Summary Metric Cards -->
+        <div class="row g-3 mb-4 no-print">
+            <div class="col-6 col-lg-3">
+                <div class="card p-3 border-0 shadow-sm rounded-3 bg-white h-100">
+                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Average Wage Rate</small>
+                    <h5 class="fw-bold text-success mb-0 mt-1" id="stat-avg-wage">₹0/day</h5>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card p-3 border-0 shadow-sm rounded-3 bg-white h-100">
+                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Active Machinery</small>
+                    <h5 class="fw-bold text-success mb-0 mt-1" id="stat-active-eq">0</h5>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card p-3 border-0 shadow-sm rounded-3 bg-white h-100">
+                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Total Irrigation Volume</small>
+                    <h5 class="fw-bold text-success mb-0 mt-1" id="stat-water-volume">0 Litres</h5>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card p-3 border-0 shadow-sm rounded-3 bg-white h-100">
+                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Net Income</small>
+                    <h5 class="fw-bold text-success mb-0 mt-1" id="stat-sales-total">₹0</h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Bar and Filter Controls -->
+        <div class="card border-0 shadow-sm p-3 bg-white rounded-4 mb-4 no-print">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 text-muted"><i class="fas fa-search"></i></span>
+                        <input type="text" id="reportSearch" class="form-control border-start-0 bg-light" placeholder="Search entries in active report...">
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end text-muted small">
+                    <span class="d-inline-flex align-items-center gap-1"><i class="fas fa-info-circle text-success"></i> Active records are loaded live from the MySQL database via Flask API.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Tabs Pane -->
+        <div class="card border-0 shadow-sm bg-white rounded-4 p-4">
+            <!-- Tabs Navigation -->
+            <ul class="nav nav-tabs nav-fill nav-tabs-responsive mb-4 border-bottom-0 gap-1" id="reportTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active rounded-3 py-2.5" id="farmer-tab" data-bs-toggle="tab" data-bs-target="#farmer-pane" type="button" role="tab" aria-controls="farmer-pane" aria-selected="true">
+                        <i class="fas fa-users me-1 text-success"></i> Farmer
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-3 py-2.5" id="crop-tab" data-bs-toggle="tab" data-bs-target="#crop-pane" type="button" role="tab" aria-controls="crop-pane" aria-selected="false">
+                        <i class="fas fa-leaf me-1 text-success"></i> Crop
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-3 py-2.5" id="fertilizer-tab" data-bs-toggle="tab" data-bs-target="#fertilizer-pane" type="button" role="tab" aria-controls="fertilizer-pane" aria-selected="false">
+                        <i class="fas fa-flask me-1 text-success"></i> Fertilizer
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-3 py-2.5" id="irrigation-tab" data-bs-toggle="tab" data-bs-target="#irrigation-pane" type="button" role="tab" aria-controls="irrigation-pane" aria-selected="false">
+                        <i class="fas fa-tint me-1 text-success"></i> Irrigation
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-3 py-2.5" id="worker-tab" data-bs-toggle="tab" data-bs-target="#worker-pane" type="button" role="tab" aria-controls="worker-pane" aria-selected="false">
+                        <i class="fas fa-user-friends me-1 text-success"></i> Worker
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-3 py-2.5" id="equipment-tab" data-bs-toggle="tab" data-bs-target="#equipment-pane" type="button" role="tab" aria-controls="equipment-pane" aria-selected="false">
+                        <i class="fas fa-tractor me-1 text-success"></i> Equipment
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-3 py-2.5" id="sales-tab" data-bs-toggle="tab" data-bs-target="#sales-pane" type="button" role="tab" aria-controls="sales-pane" aria-selected="false">
+                        <i class="fas fa-hand-holding-dollar me-1 text-success"></i> Sales
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tabs Content -->
+            <div class="tab-content" id="reportTabsContent">
+                <!-- 1. Farmer Report -->
+                <div class="tab-pane fade show active" id="farmer-pane" role="tabpanel" aria-labelledby="farmer-tab" tabindex="0">
+                    <div class="report-section-title"><h3>Farmer Ledger</h3></div>
+                    <div class="table-responsive table-responsive-custom">
+                        <table class="table table-custom text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Farmer Name</th>
+                                    <th>Phone Number</th>
+                                    <th>Address</th>
+                                    <th>Land Area</th>
+                                </tr>
+                            </thead>
+                            <tbody id="repFarmerBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. Crop Report -->
+                <div class="tab-pane fade" id="crop-pane" role="tabpanel" aria-labelledby="crop-tab" tabindex="0">
+                    <div class="report-section-title"><h3>Crop Inventory Ledger</h3></div>
+                    <div class="table-responsive table-responsive-custom">
+                        <table class="table table-custom text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>Crop ID</th>
+                                    <th>Crop Name</th>
+                                    <th>Season</th>
+                                    <th>Plantation Date</th>
+                                    <th>Harvest Date</th>
+                                    <th>Expected Yield</th>
+                                </tr>
+                            </thead>
+                            <tbody id="repCropBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. Fertilizer Report -->
+                <div class="tab-pane fade" id="fertilizer-pane" role="tabpanel" aria-labelledby="fertilizer-tab" tabindex="0">
+                    <div class="report-section-title"><h3>Fertilizer Usage Ledger</h3></div>
+                    <div class="table-responsive table-responsive-custom">
+                        <table class="table table-custom text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Fertilizer Name</th>
+                                    <th>Stock Level</th>
+                                    <th>Crop</th>
+                                    <th>Quantity Used</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="repFertilizerBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 4. Irrigation Report -->
+                <div class="tab-pane fade" id="irrigation-pane" role="tabpanel" aria-labelledby="irrigation-tab" tabindex="0">
+                    <div class="report-section-title"><h3>Irrigation Schedules</h3></div>
+                    <div class="table-responsive table-responsive-custom">
+                        <table class="table table-custom text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>Log ID</th>
+                                    <th>Crop</th>
+                                    <th>Irrigation Date</th>
+                                    <th>Water Usage</th>
+                                </tr>
+                            </thead>
+                            <tbody id="repIrrigationBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 5. Worker Report -->
+                <div class="tab-pane fade" id="worker-pane" role="tabpanel" aria-labelledby="worker-tab" tabindex="0">
+                    <div class="report-section-title"><h3>Workers Roster</h3></div>
+                    <div class="table-responsive table-responsive-custom">
+                        <table class="table table-custom text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>Worker ID</th>
+                                    <th>Worker Name</th>
+                                    <th>Phone Number</th>
+                                    <th>Daily Wage</th>
+                                    <th>Assigned Task</th>
+                                </tr>
+                            </thead>
+                            <tbody id="repWorkerBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 6. Equipment Report -->
+                <div class="tab-pane fade" id="equipment-pane" role="tabpanel" aria-labelledby="equipment-tab" tabindex="0">
+                    <div class="report-section-title"><h3>Machinery Registry</h3></div>
+                    <div class="table-responsive table-responsive-custom">
+                        <table class="table table-custom text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>Machinery ID</th>
+                                    <th>Equipment Name</th>
+                                    <th>Type</th>
+                                    <th>Purchase Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="repEquipmentBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 7. Sales Report -->
+                <div class="tab-pane fade" id="sales-pane" role="tabpanel" aria-labelledby="sales-tab" tabindex="0">
+                    <div class="report-section-title"><h3>Sales Transaction Ledger</h3></div>
+                    <div class="table-responsive table-responsive-custom">
+                        <table class="table table-custom text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>Invoice ID</th>
+                                    <th>Customer Name</th>
+                                    <th>Crop</th>
+                                    <th>Quantity Sold</th>
+                                    <th>Total Paid</th>
+                                    <th>Sale Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="repSalesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS & Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Global variables holding live dataset states
+        let farmersData = [];
+        let cropsData = [];
+        let fertilizersData = [];
+        let irrigationData = [];
+        let workersData = [];
+        let equipmentData = [];
+        let salesData = [];
+
+        // Load all datasets from MySQL via Flask API
+        async function loadAllData() {
+            try {
+                const results = await Promise.all([
+                    fetch(apiUrl('farmers')).then(r => r.json()),
+                    fetch(apiUrl('crops')).then(r => r.json()),
+                    fetch(apiUrl('fertilizers')).then(r => r.json()),
+                    fetch(apiUrl('irrigation')).then(r => r.json()),
+                    fetch(apiUrl('workers')).then(r => r.json()),
+                    fetch(apiUrl('equipment')).then(r => r.json()),
+                    fetch(apiUrl('sales')).then(r => r.json())
+                ]);
+                
+                farmersData = results[0];
+                cropsData = results[1];
+                fertilizersData = results[2];
+                irrigationData = results[3];
+                workersData = results[4];
+                equipmentData = results[5];
+                salesData = results[6];
+
+                // Update print-preview date
+                const today = new Date();
+                document.getElementById('print-date').textContent = today.toLocaleDateString('en-IN', {
+                    year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+
+                calculateAveragesAndTotals();
+                renderAllTables();
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to compile report datasets from backend.", "error");
+            }
+        }
+
+        // Calculation of summary boxes
+        function calculateAveragesAndTotals() {
+            // Average worker wage
+            if (workersData.length > 0) {
+                const totalWages = workersData.reduce((sum, w) => sum + parseFloat(w.DailyWage || 0), 0);
+                const avgWage = Math.round(totalWages / workersData.length);
+                document.getElementById('stat-avg-wage').textContent = `₹${avgWage}/day`;
+            } else {
+                document.getElementById('stat-avg-wage').textContent = '₹0/day';
+            }
+
+            // Active equipment count (status === Available or In Use)
+            const activeEq = equipmentData.filter(e => e.Status !== 'Maintenance').length;
+            document.getElementById('stat-active-eq').textContent = `${activeEq} / ${equipmentData.length}`;
+
+            // Total irrigation volume
+            let totalWater = 0;
+            irrigationData.forEach(i => {
+                const vol = parseFloat(i.WaterUsage || 0);
+                if (!isNaN(vol)) totalWater += vol;
+            });
+            document.getElementById('stat-water-volume').textContent = `${totalWater} Litres`;
+
+            // Total sales revenue
+            const totalSalesSum = salesData.reduce((sum, s) => sum + parseFloat(s.Amount || 0), 0);
+            document.getElementById('stat-sales-total').textContent = new Intl.NumberFormat('en-IN', {
+                style: 'currency', currency: 'INR', maximumFractionDigits: 0
+            }).format(totalSalesSum);
+        }
+
+        // Helper to format date
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length === 3 && parts[0].length === 4) {
+                return `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            return dateStr;
+        }
+
+        // Render dynamic tables
+        function renderAllTables() {
+            const query = document.getElementById('reportSearch').value.toLowerCase().trim();
+
+            // 1. Farmers Table
+            const farmBody = document.getElementById('repFarmerBody');
+            const filteredFarmers = farmersData.filter(f => 
+                f.FarmerName.toLowerCase().includes(query) || f.Phone.includes(query) || f.Address.toLowerCase().includes(query)
+            );
+            farmBody.innerHTML = filteredFarmers.length ? filteredFarmers.map(f => `
+                <tr>
+                    <td><strong>#${f.FarmerID}</strong></td>
+                    <td><span class="fw-semibold">${f.FarmerName}</span></td>
+                    <td>${f.Phone}</td>
+                    <td><span class="text-truncate d-block" style="max-width: 200px;" title="${f.Address}">${f.Address}</span></td>
+                    <td><span class="badge bg-success bg-opacity-10 text-success">${f.LandArea}</span></td>
+                </tr>
+            `).join('') : `<tr><td colspan="5" class="text-center text-muted">No records match search queries.</td></tr>`;
+
+            // 2. Crops Table
+            const cropBody = document.getElementById('repCropBody');
+            const filteredCrops = cropsData.filter(c => 
+                c.CropName.toLowerCase().includes(query) || c.Season.toLowerCase().includes(query)
+            );
+            cropBody.innerHTML = filteredCrops.length ? filteredCrops.map(c => `
+                <tr>
+                    <td><strong>#${c.CropID}</strong></td>
+                    <td><span class="fw-semibold">${c.CropName}</span></td>
+                    <td><span class="badge bg-success bg-opacity-10 text-success">${c.Season}</span></td>
+                    <td>${formatDate(c.PlantationDate)}</td>
+                    <td>${formatDate(c.HarvestDate)}</td>
+                    <td>${c.ExpectedYield}</td>
+                </tr>
+            `).join('') : `<tr><td colspan="6" class="text-center text-muted">No records match search queries.</td></tr>`;
+
+            // 3. Fertilizer Table
+            const fertBody = document.getElementById('repFertilizerBody');
+            const filteredFert = fertilizersData.filter(f => f.FertilizerName.toLowerCase().includes(query) || (f.AppliedToCrop && f.AppliedToCrop.toLowerCase().includes(query)));
+            fertBody.innerHTML = filteredFert.length ? filteredFert.map(f => `
+                <tr>
+                    <td><strong>#${f.FertilizerID}</strong></td>
+                    <td><span class="fw-semibold">${f.FertilizerName}</span></td>
+                    <td><span class="badge bg-secondary bg-opacity-10 text-secondary-emphasis">${f.StockQuantity}</span></td>
+                    <td><span class="badge bg-success bg-opacity-10 text-success">${f.AppliedToCrop || 'N/A'}</span></td>
+                    <td>${f.QuantityUsed || 'N/A'}</td>
+                    <td>${formatDate(f.UsageDate)}</td>
+                </tr>
+            `).join('') : `<tr><td colspan="6" class="text-center text-muted">No records match search queries.</td></tr>`;
+
+            // 4. Irrigation Table
+            const irrBody = document.getElementById('repIrrigationBody');
+            const filteredIrr = irrigationData.filter(i => 
+                i.CropName.toLowerCase().includes(query) || formatDate(i.IrrigationDate).includes(query)
+            );
+            irrBody.innerHTML = filteredIrr.length ? filteredIrr.map(i => `
+                <tr>
+                    <td><strong>#${i.IrrigationID}</strong></td>
+                    <td><span class="fw-semibold">${i.CropName}</span></td>
+                    <td>${formatDate(i.IrrigationDate)}</td>
+                    <td><span class="badge bg-success bg-opacity-10 text-success">${i.WaterUsage}</span></td>
+                </tr>
+            `).join('') : `<tr><td colspan="4" class="text-center text-muted">No records match search queries.</td></tr>`;
+
+            // 5. Worker Table
+            const workerBody = document.getElementById('repWorkerBody');
+            const filteredWorker = workersData.filter(w => 
+                w.WorkerName.toLowerCase().includes(query) || w.AssignedTask.toLowerCase().includes(query)
+            );
+            workerBody.innerHTML = filteredWorker.length ? filteredWorker.map(w => `
+                <tr>
+                    <td><strong>#${w.WorkerID}</strong></td>
+                    <td><span class="fw-semibold">${w.WorkerName}</span></td>
+                    <td>${w.Phone}</td>
+                    <td><strong class="text-success">₹${w.DailyWage}</strong></td>
+                    <td><span class="badge bg-secondary bg-opacity-10 text-secondary-emphasis">${w.AssignedTask}</span></td>
+                </tr>
+            `).join('') : `<tr><td colspan="5" class="text-center text-muted">No records match search queries.</td></tr>`;
+
+            // 6. Equipment Table
+            const eqBody = document.getElementById('repEquipmentBody');
+            const filteredEq = equipmentData.filter(e => 
+                e.EquipmentName.toLowerCase().includes(query) || e.EquipmentType.toLowerCase().includes(query) || e.Status.toLowerCase().includes(query)
+            );
+            eqBody.innerHTML = filteredEq.length ? filteredEq.map(e => {
+                let badgeClass = 'bg-success bg-opacity-10 text-success';
+                if (e.Status === 'In Use') badgeClass = 'bg-primary bg-opacity-10 text-primary';
+                else if (e.Status === 'Maintenance') badgeClass = 'bg-warning bg-opacity-10 text-warning-emphasis';
+
+                return `
+                    <tr>
+                        <td><strong>#${e.EquipmentID}</strong></td>
+                        <td><span class="fw-semibold">${e.EquipmentName}</span></td>
+                        <td><span class="font-monospace small text-secondary">${e.EquipmentType}</span></td>
+                        <td>${formatDate(e.PurchaseDate)}</td>
+                        <td><span class="badge ${badgeClass}">${e.Status}</span></td>
+                    </tr>
+                `;
+            }).join('') : `<tr><td colspan="5" class="text-center text-muted">No records match search queries.</td></tr>`;
+
+            // 7. Sales Table
+            const salesBody = document.getElementById('repSalesBody');
+            const filteredSales = salesData.filter(s => 
+                s.CustomerName.toLowerCase().includes(query) || s.CropName.toLowerCase().includes(query)
+            );
+            salesBody.innerHTML = filteredSales.length ? filteredSales.map(s => `
+                <tr>
+                    <td><strong>#${s.SaleID}</strong></td>
+                    <td><span class="fw-semibold">${s.CustomerName}</span></td>
+                    <td><span class="badge bg-success bg-opacity-10 text-success">${s.CropName}</span></td>
+                    <td>${s.Quantity}</td>
+                    <td><strong class="text-success">₹${new Intl.NumberFormat('en-IN').format(s.Amount)}</strong></td>
+                    <td>${formatDate(s.SaleDate)}</td>
+                </tr>
+            `).join('') : `<tr><td colspan="6" class="text-center text-muted">No records match search queries.</td></tr>`;
+        }
+
+        // Add search listener
+        document.getElementById('reportSearch').addEventListener('input', renderAllTables);
+
+        // Render all data when tab switches (clears search query to avoid confusion)
+        document.querySelectorAll('button[data-bs-toggle="tab"]').forEach(tab => {
+            tab.addEventListener('shown.bs.tab', () => {
+                document.getElementById('reportSearch').value = '';
+                renderAllTables();
+            });
+        });
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', loadAllData);
+    </script>
+</body>
+</html>

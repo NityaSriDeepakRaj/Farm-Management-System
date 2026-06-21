@@ -1,0 +1,11 @@
+{
+    "python.terminal.activateEnvInTriggeredTerminal": true,
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/backend"
+    ],
+    "files.exclude": {
+        "**/.git": true,
+        "**/.DS_Store": true,
+        "**/Thumbs.db": true
+    }
+}

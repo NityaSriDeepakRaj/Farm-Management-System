@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Management - Farm Management System</title>
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom Style Sheet -->
+    <link href="assets/css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-farm sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="dashboard.html">
+                <i class="fas fa-seedling me-2 fs-3"></i>
+                <span>Farm Management System</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item me-2">
+                        <a class="nav-link" href="dashboard.html"><i class="fas fa-home me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <button onclick="logout()" class="btn btn-sm btn-outline-light rounded-pill px-3"><i class="fas fa-sign-out-alt me-1"></i> Logout</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container py-4 animate-fade-in">
+        <!-- Page Header -->
+        <div class="page-header-banner d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="fw-bold mb-1"><i class="fas fa-users-cog me-2"></i> Farmer Management</h1>
+                <p class="mb-0 text-white-50 fs-5">Add, view, and organize land holdings for farmers.</p>
+            </div>
+            <div>
+                <a href="dashboard.html" class="btn btn-light rounded-pill px-4 py-2 text-success fw-bold shadow-sm">
+                    <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Panel: Form -->
+            <div class="col-lg-4">
+                <div class="card glass-card p-4">
+                    <h4 class="fw-bold text-success mb-3"><i class="fas fa-user-plus me-2"></i> Register Farmer</h4>
+                    <form id="farmerForm" novalidate>
+                        <!-- Farmer Name -->
+                        <div class="mb-3">
+                            <label for="farmerName" class="form-label">Farmer Name</label>
+                            <input type="text" class="form-control" id="farmerName" placeholder="Enter farmer name" required>
+                            <div class="invalid-feedback">Please enter a valid farmer name.</div>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="mb-3">
+                            <label for="farmerPhone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="farmerPhone" placeholder="Enter 10-digit phone number" pattern="[0-9]{10}" required>
+                            <div class="invalid-feedback">Please enter a valid 10-digit phone number.</div>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="mb-3">
+                            <label for="farmerAddress" class="form-label">Address</label>
+                            <textarea class="form-control" id="farmerAddress" rows="3" placeholder="Enter address details" required></textarea>
+                            <div class="invalid-feedback">Please enter an address.</div>
+                        </div>
+
+                        <!-- Land Area -->
+                        <div class="mb-4">
+                            <label for="farmerLand" class="form-label">Land Area</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="farmerLand" placeholder="E.g., 5 Acres" required>
+                                <span class="input-group-text bg-light"><i class="fas fa-ruler-combined"></i></span>
+                            </div>
+                            <div class="invalid-feedback">Please specify the land area.</div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-farm w-100 py-2.5">
+                            <i class="fas fa-save me-2"></i> Save Farmer
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Panel: Data Grid -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm p-4 bg-white rounded-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold text-success mb-0"><i class="fas fa-list me-2"></i> Farmer Directory</h4>
+                        <span class="badge badge-farm" id="table-count">0 Farmers Registered</span>
+                    </div>
+
+                    <div class="table-responsive table-responsive-custom">
+                        <table class="table table-custom align-middle text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Address</th>
+                                    <th>Land Area</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="farmerTableBody">
+                                <!-- Loaded dynamically via app.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS & Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        const API_URL = apiUrl('farmers');
+
+        // Load & render table
+        async function renderTable() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('Network response was not ok');
+                const farmers = await response.json();
+                const tbody = document.getElementById('farmerTableBody');
+                const countBadge = document.getElementById('table-count');
+                
+                tbody.innerHTML = '';
+                countBadge.textContent = `${farmers.length} Farmers Registered`;
+
+                if (farmers.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">No records found. Register a farmer to get started!</td></tr>`;
+                    return;
+                }
+
+                farmers.forEach(farmer => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>#${farmer.FarmerID}</strong></td>
+                        <td><span class="fw-semibold text-dark">${farmer.FarmerName}</span></td>
+                        <td><i class="fas fa-phone-alt text-muted me-1 small"></i> ${farmer.Phone}</td>
+                        <td><span class="text-truncate d-inline-block" style="max-width: 180px;" title="${farmer.Address}">${farmer.Address}</span></td>
+                        <td><span class="badge bg-success bg-opacity-10 text-success">${farmer.LandArea}</span></td>
+                        <td class="text-center">
+                            <button onclick="deleteRow(${farmer.FarmerID})" class="btn btn-sm btn-outline-danger border-0 rounded-circle" title="Delete Farmer">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to load farmers list from server.", "error");
+            }
+        }
+
+        // Delete item helper
+        async function deleteRow(id) {
+            const confirmed = await confirmDelete({
+                title: 'Delete Farmer',
+                message: "Are you sure you want to delete this farmer's record? This action cannot be undone."
+            });
+            if (!confirmed) return;
+
+            try {
+                    const response = await fetch(`${API_URL}/${id}`, {
+                        method: 'DELETE'
+                    });
+                    if (!response.ok) throw new Error('Failed to delete');
+                    await renderTable();
+                    showToast("Farmer record deleted successfully!", "error");
+                } catch (err) {
+                    console.error(err);
+                    showToast("Failed to delete farmer record.", "error");
+            }
+        }
+
+        // Form Submission logic
+        document.getElementById('farmerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const form = this;
+            
+            const nameInput = document.getElementById('farmerName');
+            const phoneInput = document.getElementById('farmerPhone');
+            const addressInput = document.getElementById('farmerAddress');
+            const landInput = document.getElementById('farmerLand');
+
+            // Bootstap validation triggering
+            if (!form.checkValidity()) {
+                e.stopPropagation();
+                form.classList.add('was-validated');
+                return;
+            }
+
+            const newFarmer = {
+                FarmerName: nameInput.value.trim(),
+                Phone: phoneInput.value.trim(),
+                Address: addressInput.value.trim(),
+                LandArea: landInput.value.trim()
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newFarmer)
+                });
+                if (!response.ok) throw new Error('Failed to register');
+
+                // Re-render and notify
+                await renderTable();
+                showToast("Farmer registered successfully!", "success");
+
+                // Reset form
+                form.reset();
+                form.classList.remove('was-validated');
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to save farmer record.", "error");
+            }
+        });
+
+        // Initialize table
+        document.addEventListener('DOMContentLoaded', renderTable);
+    </script>
+</body>
+</html>

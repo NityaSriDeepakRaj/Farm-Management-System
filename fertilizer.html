@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fertilizer Management - Farm Management System</title>
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom Style Sheet -->
+    <link href="assets/css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-farm sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="dashboard.html">
+                <i class="fas fa-seedling me-2 fs-3"></i>
+                <span>Farm Management System</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item me-2">
+                        <a class="nav-link" href="dashboard.html"><i class="fas fa-home me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <button onclick="logout()" class="btn btn-sm btn-outline-light rounded-pill px-3"><i class="fas fa-sign-out-alt me-1"></i> Logout</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container py-4 animate-fade-in">
+        <!-- Page Header Banner -->
+        <div class="page-header-banner d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="fw-bold mb-1"><i class="fas fa-flask me-2"></i> Fertilizer Inventory</h1>
+                <p class="mb-0 text-white-50 fs-5">Audit and record fertilizer stocks, unit costings, and active reserves.</p>
+            </div>
+            <div>
+                <a href="dashboard.html" class="btn btn-light rounded-pill px-4 py-2 text-success fw-bold shadow-sm">
+                    <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Panel: Form -->
+            <div class="col-lg-4">
+                <div class="card glass-card p-4">
+                    <h4 class="fw-bold text-success mb-3"><i class="fas fa-plus-circle me-2"></i> Log Fertilizer</h4>
+                    <form id="fertilizerForm" novalidate>
+                        <!-- Fertilizer ID -->
+                        <div class="mb-3">
+                            <label for="fertIdInput" class="form-label">Fertilizer ID</label>
+                            <input type="number" class="form-control bg-light" id="fertIdInput" placeholder="Auto-generated" required readonly>
+                            <div class="invalid-feedback">A Fertilizer ID is required.</div>
+                        </div>
+
+                        <!-- Fertilizer Name -->
+                        <div class="mb-3">
+                            <label for="fertName" class="form-label">Fertilizer Name</label>
+                            <input type="text" class="form-control" id="fertName" placeholder="E.g., Urea, DAP" required>
+                            <div class="invalid-feedback">Please enter fertilizer name.</div>
+                        </div>
+
+                        <!-- Stock Quantity -->
+                        <div class="mb-3">
+                            <label for="fertStock" class="form-label">Stock Quantity</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="fertStock" placeholder="E.g., 100 bags" required>
+                                <span class="input-group-text bg-light"><i class="fas fa-boxes-stacked"></i></span>
+                            </div>
+                            <div class="invalid-feedback">Please enter current stock quantity.</div>
+                        </div>
+
+                        <!-- Cost -->
+                        <div class="mb-3">
+                            <label for="fertCost" class="form-label">Cost per unit (₹)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">₹</span>
+                                <input type="number" class="form-control" id="fertCost" min="1" placeholder="E.g., 500" required>
+                            </div>
+                            <div class="invalid-feedback">Please enter a valid price.</div>
+                        </div>
+
+                        <!-- Quantity Used -->
+                        <div class="mb-3">
+                            <label for="fertUsed" class="form-label">Quantity Used</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="fertUsed" placeholder="E.g., 20 Kg" required>
+                                <span class="input-group-text bg-light"><i class="fas fa-weight-hanging"></i></span>
+                            </div>
+                            <div class="invalid-feedback">Please specify the quantity used.</div>
+                        </div>
+
+                        <!-- Applied To Crop Dropdown -->
+                        <div class="mb-3">
+                            <label for="fertCrop" class="form-label">Applied To Crop</label>
+                            <select class="form-select" id="fertCrop" required>
+                                <option value="" selected disabled>Select Crop</option>
+                                <!-- Populated dynamically from crops in DB -->
+                            </select>
+                            <div class="invalid-feedback">Please select a crop.</div>
+                        </div>
+
+                        <!-- Usage Date -->
+                        <div class="mb-4">
+                            <label for="fertDate" class="form-label">Usage Date</label>
+                            <input type="date" class="form-control" id="fertDate" required>
+                            <div class="invalid-feedback">Please select a usage date.</div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-farm w-100 py-2.5">
+                            <i class="fas fa-save me-2"></i> Save Fertilizer
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Panel: Data Grid -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm p-4 bg-white rounded-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold text-success mb-0"><i class="fas fa-warehouse me-2"></i> Usage Records</h4>
+                        <span class="badge badge-farm" id="table-count">0 items logged</span>
+                    </div>
+
+                    <div class="table-responsive table-responsive-custom">
+                        <table class="table table-custom align-middle text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Fertilizer Name</th>
+                                    <th>Stock Level</th>
+                                    <th>Crop</th>
+                                    <th>Quantity Used</th>
+                                    <th>Date</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fertTableBody">
+                                <!-- Loaded dynamically via app.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS & Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        const API_URL = apiUrl('fertilizers');
+
+        // Load crops list into dropdown
+        async function populateCropDropdown() {
+            try {
+                const response = await fetch(apiUrl('crops'));
+                if (!response.ok) throw new Error('Failed to fetch crops');
+                const crops = await response.json();
+                const select = document.getElementById('fertCrop');
+                select.innerHTML = '<option value="" selected disabled>Select Crop</option>';
+                
+                crops.forEach(crop => {
+                    const opt = document.createElement('option');
+                    opt.value = crop.CropName;
+                    opt.textContent = crop.CropName;
+                    select.appendChild(opt);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Helper to format dates to DD-MM-YYYY
+        function formatDateString(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length === 3 && parts[0].length === 4) {
+                return `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            return dateStr;
+        }
+
+        // Set next auto ID
+        function setNextId(ferts) {
+            const nextId = ferts.reduce((max, f) => f.FertilizerID > max ? f.FertilizerID : max, 0) + 1;
+            document.getElementById('fertIdInput').value = nextId;
+        }
+
+        // Render table
+        async function renderTable() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('Network response was not ok');
+                const ferts = await response.json();
+                const tbody = document.getElementById('fertTableBody');
+                const countBadge = document.getElementById('table-count');
+                
+                tbody.innerHTML = '';
+                countBadge.textContent = `${ferts.length} Records Listed`;
+
+                if (ferts.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">No records found. Save fertilizer log to start tracking!</td></tr>`;
+                    setNextId([]);
+                    return;
+                }
+
+                ferts.forEach(fert => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>#${fert.FertilizerID}</strong></td>
+                        <td><span class="fw-semibold text-dark">${fert.FertilizerName}</span></td>
+                        <td><span class="badge bg-secondary bg-opacity-10 text-secondary-emphasis">${fert.StockQuantity}</span></td>
+                        <td><span class="badge bg-success bg-opacity-10 text-success"><i class="fas fa-leaf me-1"></i> ${fert.AppliedToCrop || 'N/A'}</span></td>
+                        <td><i class="fas fa-weight-hanging text-muted me-1 small"></i> ${fert.QuantityUsed || 'N/A'}</td>
+                        <td><i class="far fa-calendar-alt text-muted me-1"></i> ${formatDateString(fert.UsageDate)}</td>
+                        <td class="text-center">
+                            <button onclick="deleteRow(${fert.FertilizerID})" class="btn btn-sm btn-outline-danger border-0 rounded-circle" title="Delete record">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                setNextId(ferts);
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to load fertilizer inventory from server.", "error");
+            }
+        }
+
+        // Delete row
+        async function deleteRow(id) {
+            const confirmed = await confirmDelete({
+                title: 'Delete Fertilizer Log',
+                message: 'Are you sure you want to delete this fertilizer log? This action cannot be undone.'
+            });
+            if (!confirmed) return;
+
+            try {
+                    const response = await fetch(`${API_URL}/${id}`, {
+                        method: 'DELETE'
+                    });
+                    if (!response.ok) throw new Error('Failed to delete');
+                    await renderTable();
+                    showToast("Fertilizer record deleted successfully!", "error");
+                } catch (err) {
+                    console.error(err);
+                    showToast("Failed to delete fertilizer record.", "error");
+            }
+        }
+
+        // Form Submit
+        document.getElementById('fertilizerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const form = this;
+
+            const nameInput = document.getElementById('fertName');
+            const stockInput = document.getElementById('fertStock');
+            const costInput = document.getElementById('fertCost');
+            const usedInput = document.getElementById('fertUsed');
+            const cropInput = document.getElementById('fertCrop');
+            const dateInput = document.getElementById('fertDate');
+
+            if (!form.checkValidity()) {
+                e.stopPropagation();
+                form.classList.add('was-validated');
+                return;
+            }
+
+            const newFert = {
+                FertilizerName: nameInput.value.trim(),
+                StockQuantity: stockInput.value.trim(),
+                Cost: parseFloat(costInput.value),
+                QuantityUsed: usedInput.value.trim(),
+                AppliedToCrop: cropInput.value,
+                UsageDate: dateInput.value
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newFert)
+                });
+                if (!response.ok) throw new Error('Failed to save fertilizer');
+
+                await renderTable();
+                showToast("Fertilizer log saved successfully!", "success");
+
+                form.reset();
+                form.classList.remove('was-validated');
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to save fertilizer log.", "error");
+            }
+        });
+
+        // Init on load
+        document.addEventListener('DOMContentLoaded', () => {
+            populateCropDropdown();
+            renderTable();
+        });
+    </script>
+</body>
+</html>
